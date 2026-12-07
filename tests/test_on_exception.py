@@ -122,7 +122,7 @@ class _Cancel(BaseException):
     """Stands in for CancelledError etc. — must never be caught by on_exception."""
 
 
-def test_base_exception_is_not_handled() -> None:
+async def test_base_exception_is_not_handled() -> None:
     handled: list[Exception] = []
 
     class BaseBoom(Resource):
@@ -133,8 +133,31 @@ def test_base_exception_is_not_handled() -> None:
         handled.append(exc)
         return None
 
+    app = build_app([resource_route("/r", BaseBoom())], on_exception=handler)
+
+    async def receive() -> dict[str, object]:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: object) -> None:
+        pass
+
+    scope = {
+        "type": "http",
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": "/r",
+        "root_path": "",
+        "query_string": b"",
+        "headers": [],
+        "server": ("testserver", 80),
+    }
+
+    # Call the app directly over ASGI, not through TestClient: since Starlette
+    # 1.9 the client reports a non-Exception BaseException from the app as
+    # CancelledError, which hides the type this test is about.
     with pytest.raises(_Cancel):
-        _client(BaseBoom(), on_exception=handler).get("/r")
+        await app(scope, receive, send)  # type: ignore[arg-type]
     assert handled == []  # the catch-all never saw it
 
 
