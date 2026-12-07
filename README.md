@@ -47,11 +47,12 @@ of replacing it.
 
 ## Install
 
-Not yet on PyPI. With [uv](https://docs.astral.sh/uv/):
+asgimachine is on [PyPI](https://pypi.org/project/asgimachine/). With
+[uv](https://docs.astral.sh/uv/):
 
 ```bash
-uv add "git+https://github.com/declaresub/asgimachine"
-# or: pip install "git+https://github.com/declaresub/asgimachine"
+uv add asgimachine
+# or: pip install asgimachine
 ```
 
 ## Quickstart
